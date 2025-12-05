@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Lung Disease Prediction</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: #333;
+            transition: 0.5s;
+        }
+        body.dark {
+            background: #1b1b1b;
+            color: #fff;
+        }
+        .card {
+            width: 460px;
+            background: #fff;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 4px 25px rgba(0,0,0,0.2);
+            text-align: center;
+            animation: fadeIn 0.7s ease;
+            transition: 0.5s;
+        }
+        body.dark .card {
+            background: #2a2a2a;
+            box-shadow: 0 4px 25px rgba(255,255,255,0.08);
+        }
+        h1 {
+            margin-bottom: 20px;
+            color: #0a74da;
+        }
+        body.dark h1 {
+            color: #4facfe;
+        }
+        /* Top controls */
+        #toggle-theme {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #000;
+            color: #fff;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            border: none;
+        }
+        body.dark #toggle-theme {
+            background: #fff;
+            color: #000;
+        }
+        #language-select {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            padding: 7px 10px;
+            border-radius: 6px;
+        }
+
+        /* Upload area */
+        #drop-area {
+            border: 3px dashed #0a74da;
+            border-radius: 10px;
+            padding: 20px;
+            width: 90%;
+            margin: auto;
+            cursor: pointer;
+            background: #f0f8ff;
+            transition: 0.3s;
+        }
+        body.dark #drop-area {
+            background: #333;
+            border-color: #4facfe;
+        }
+        #drop-area.hover {
+            background: #e3f2ff;
+            transform: scale(1.02);
+        }
+        #drop-area p {
+            margin: 0;
+        }
+        #preview-img {
+            max-width: 100%;
+            max-height: 280px;
+            border-radius: 10px;
+            margin-top: 15px;
+            display: none;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.25);
+        }
+
+        /* Buttons */
+        button {
+            margin-top: 20px;
+            padding: 12px 35px;
+            background: #0a74da;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 17px;
+            transition: 0.3s;
+        }
+        button:hover {
+            background: #074b90;
+        }
+
+        /* Loader */
+        #loader {
+            display: none;
+            margin-top: 20px;
+        }
+        .spinner {
+            border: 5px solid #ddd;
+            border-top: 5px solid #0a74da;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 0.8s linear infinite;
+            margin: auto;
+        }
+
+        /* Result & precautions */
+        .result {
+            margin-top: 25px;
+            padding: 15px;
+            background: #e7f3ff;
+            border-left: 6px solid #0a74da;
+            border-radius: 6px;
+            font-size: 16px;
+            text-align: left;
+        }
+        body.dark .result {
+            background: #333;
+            border-left-color: #4facfe;
+        }
+        .health-box {
+            margin-top: 15px;
+            padding: 12px;
+            text-align: left;
+            background: #fff9e6;
+            border-left: 5px solid #ffb300;
+            border-radius: 6px;
+            font-size: 14px;
+            white-space: pre-line; /* keep \n line breaks */
+        }
+        body.dark .health-box {
+            background: #3a320f;
+            border-left-color: #ffdd55;
+        }
+        .health-box h3 {
+            margin-top: 0;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+<select id="language-select">
+    <option value="en">English</option>
+    <option value="kn">ಕನ್ನಡ</option>
+</select>
+
+<button id="toggle-theme">🌙</button>
+
+<div class="card">
+    <h1 id="title-text">Lung Disease Classifier</h1>
+
+    <form id="upload-form" method="POST" enctype="multipart/form-data">
+        <div id="drop-area">
+            <p id="upload-text">Drag & Drop X-ray here or click to select</p>
+            <input type="file" id="file-input" name="image" accept="image/*" style="display:none" required>
+        </div>
+
+        <img id="preview-img" alt="Image preview">
+
+        <button type="submit" id="predict-btn">Predict</button>
+    </form>
+
+    <div id="loader">
+        <div class="spinner"></div>
+        <p id="loading-text">Analyzing X-ray…</p>
+    </div>
+
+    {% if prediction %}
+        <div class="result">
+            <strong id="prediction-label">Prediction:</strong> {{ prediction }}<br>
+            <strong id="confidence-label">Confidence:</strong> {{ (confidence * 100) | round(2) }}%
+        </div>
+
+        {% if info_title_en %}
+            <div class="health-box"
+                 id="health-box"
+                 data-title-en="{{ info_title_en }}"
+                 data-text-en="{{ info_text_en }}"
+                 data-title-kn="{{ info_title_kn }}"
+                 data-text-kn="{{ info_text_kn }}">
+                <h3 id="precaution-title">{{ info_title_en }}</h3>
+                <p id="precaution-text">{{ info_text_en }}</p>
+                <p style="font-size: 12px; margin-top: 10px; color: #aa0000;">
+                    ⚠ This tool is for educational/demo use only. It is NOT a medical diagnosis.
+                    Always consult a qualified doctor for medical advice.
+                </p>
+            </div>
+        {% endif %}
+    {% endif %}
+</div>
+
+<script>
+    // Text for UI labels
+    const uiText = {
+        en: {
+            title: "Lung Disease Classifier",
+            upload: "Drag & Drop X-ray here or click to select",
+            predict: "Predict",
+            analyzing: "Analyzing X-ray…",
+            prediction: "Prediction:",
+            confidence: "Confidence:"
+        },
+        kn: {
+            title: "ಶ್ವಾಸಕೋಶ ರೋಗ ಪತ್ತೆ ವ್ಯವಸ್ಥೆ",
+            upload: "ಎಕ್ಸ್-ರೆ ಚಿತ್ರವನ್ನು ಇಲ್ಲಿ ಹಾಕಿ ಅಥವಾ ಕ್ಲಿಕ್ ಮಾಡಿ ಆಯ್ಕೆಮಾಡಿ",
+            predict: "ಭವಿಷ್ಯವಾಣಿ ಮಾಡಿ",
+            analyzing: "ಎಕ್ಸ್-ರೆ ವಿಶ್ಲೇಷಿಸಲಾಗುತ್ತಿದೆ…",
+            prediction: "ಭವಿಷ್ಯವಾಣಿ:",
+            confidence: "ವಿಶ್ವಾಸ:"
+        }
+    };
+
+    const langSelect = document.getElementById("language-select");
+    const healthBox   = document.getElementById("health-box");
+    const precTitle   = document.getElementById("precaution-title");
+    const precText    = document.getElementById("precaution-text");
+
+    function setLanguage(lang) {
+        document.getElementById("title-text").innerText      = uiText[lang].title;
+        document.getElementById("upload-text").innerText     = uiText[lang].upload;
+        document.getElementById("predict-btn").innerText     = uiText[lang].predict;
+        document.getElementById("loading-text").innerText    = uiText[lang].analyzing;
+        const predLabel = document.getElementById("prediction-label");
+        const confLabel = document.getElementById("confidence-label");
+        if (predLabel) predLabel.innerText = uiText[lang].prediction;
+        if (confLabel) confLabel.innerText = uiText[lang].confidence;
+
+        // Switch precautions text (if present)
+        if (healthBox && precTitle && precText) {
+            if (lang === "en") {
+                precTitle.innerText = healthBox.dataset.titleEn;
+                precText.innerText  = healthBox.dataset.textEn;
+            } else if (lang === "kn") {
+                precTitle.innerText = healthBox.dataset.titleKn;
+                precText.innerText  = healthBox.dataset.textKn;
+            }
+        }
+    }
+
+    langSelect.addEventListener("change", () => setLanguage(langSelect.value));
+    window.addEventListener("DOMContentLoaded", () => setLanguage(langSelect.value));
+
+    // Dark mode
+    document.getElementById("toggle-theme").onclick = () => {
+        document.body.classList.toggle("dark");
+    };
+
+    // Drag & drop + preview
+    const dropArea   = document.getElementById("drop-area");
+    const fileInput  = document.getElementById("file-input");
+    const previewImg = document.getElementById("preview-img");
+
+    dropArea.onclick = () => fileInput.click();
+
+    dropArea.addEventListener("dragover", e => {
+        e.preventDefault();
+        dropArea.classList.add("hover");
+    });
+    dropArea.addEventListener("dragleave", () => {
+        dropArea.classList.remove("hover");
+    });
+    dropArea.addEventListener("drop", e => {
+        e.preventDefault();
+        dropArea.classList.remove("hover");
+        fileInput.files = e.dataTransfer.files;
+        showPreview();
+    });
+
+    fileInput.addEventListener("change", showPreview);
+
+    function showPreview() {
+        const file = fileInput.files[0];
+        if (!file) {
+            previewImg.style.display = "none";
+            previewImg.src = "";
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = e => {
+            previewImg.src = e.target.result;
+            previewImg.style.display = "block";
+        };
+        reader.readAsDataURL(file);
+    }
+
+    // Loader on submit
+    document.getElementById("upload-form").addEventListener("submit", () => {
+        document.getElementById("loader").style.display = "block";
+    });
+</script>
+
+</body>
+</html>

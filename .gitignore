@@ -1,0 +1,70 @@
+# -------------------------
+# IGNORE LARGE FILES
+# -------------------------
+
+# Datasets (any folder with data)
+data/
+datasets/
+images/
+train/
+test/
+val/
+input/
+
+# Model files (very large)
+*.keras
+*.h5
+*.weights
+*.ckpt
+
+# Zip and archive files
+*.zip
+*.rar
+*.7z
+*.tar
+*.tar.gz
+*.gz
+
+# Ignore all image files (to avoid uploading big samples)
+*.jpg
+*.jpeg
+*.png
+*.bmp
+*.gif
+*.tiff
+*.svg
+
+# Uploaded prediction images
+uploaded_image.jpg
+uploads/
+static/uploads/
+
+# -------------------------
+# PYTHON & ENVIRONMENT
+# -------------------------
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environments
+venv/
+.env/
+env/
+.venv/
+
+# -------------------------
+# LOGS & TEMP FILES
+# -------------------------
+*.log
+*.csv
+*.npy
+*.npz
+
+# -------------------------
+# EDITOR / SYSTEM FILES
+# -------------------------
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
