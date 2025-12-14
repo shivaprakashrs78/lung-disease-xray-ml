@@ -179,6 +179,20 @@
 </select>
 
 <button id="toggle-theme">🌙</button>
+<a href="{{ url_for('logout') }}" 
+   style="
+       position: absolute;
+       top: 20px;
+       right: 80px;
+       background: #ff4444;
+       color: white;
+       padding: 8px 14px;
+       border-radius: 6px;
+       text-decoration: none;
+       font-weight: bold;
+   ">
+   Logout
+</a>
 
 <div class="card">
     <h1 id="title-text">Lung Disease Classifier</h1>
@@ -189,6 +203,13 @@
             <input type="file" id="file-input" name="image" accept="image/*" style="display:none" required>
         </div>
 
+        <!-- ⚠ WARNING MESSAGE ADDED HERE -->
+        <small style="display:block; margin-top:10px; color:#ffcc00; font-weight:600;">
+            ⚠️ Please upload <b>only chest X-ray images</b>.<br>
+            Normal photos (selfies, objects, scenery) will give incorrect results.
+        </small>
+        <!-- END WARNING -->
+
         <img id="preview-img" alt="Image preview">
 
         <button type="submit" id="predict-btn">Predict</button>
@@ -198,6 +219,15 @@
         <div class="spinner"></div>
         <p id="loading-text">Analyzing X-ray…</p>
     </div>
+
+    {# 🔴 NEW: show message if app.py set invalid_image=True #}
+    {% if invalid_image %}
+        <div class="result" style="background:#ffecec; border-left-color:#ff4444;">
+            <strong>Not a valid chest X-ray image.</strong><br>
+            Please upload a proper medical chest X-ray. Normal photos
+            (selfies, objects, scenery) will give meaningless results.
+        </div>
+    {% endif %}
 
     {% if prediction %}
         <div class="result">
